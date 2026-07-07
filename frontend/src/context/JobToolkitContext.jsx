@@ -56,7 +56,8 @@ export const roleData = {
 
 // ─── API helpers ───────────────────────────────────────────────────────────────
 
-const BASE = '/api';
+const BASE = 'http://localhost:3001/api';
+const API_BASE = 'http://localhost:3001/api/resume';
 
 const api = {
   get: (path) => fetch(`${BASE}${path}`).then((r) => r.json()),
@@ -84,13 +85,15 @@ export const JobToolkitProvider = ({ children }) => {
   // Active dashboard tab
   const [activeTab, setActiveTab] = useState('summary');
 
-  // Resume / keyword states (purely client-side computation, no persistence needed)
-  const [resumeText, setResumeText] = useState(roleData.frontend.resumeText);
-  const [selectedRole, setSelectedRole] = useState('frontend');
+  // Resume / keyword states (Backend integrated)
+  const [resumeText, setResumeText] = useState('');
+  const [selectedRole, setSelectedRole] = useState('');
+  const [availableRoles, setAvailableRoles] = useState([]);
   const [customKeywords, setCustomKeywords] = useState('');
-  const [matchScore, setMatchScore] = useState(85);
-  const [matchedKeywords, setMatchedKeywords] = useState(roleData.frontend.matched);
-  const [missingKeywords, setMissingKeywords] = useState(roleData.frontend.missing);
+  const [matchScore, setMatchScore] = useState(0);
+  const [matchedKeywords, setMatchedKeywords] = useState([]);
+  const [missingKeywords, setMissingKeywords] = useState([]);
+  const [fullAnalysisData, setFullAnalysisData] = useState(null);
 
   // Server-persisted states
   const [checklist, setChecklist] = useState(fallbackChecklist);
@@ -113,6 +116,25 @@ export const JobToolkitProvider = ({ children }) => {
     }
     localStorage.setItem('jt-theme', theme);
   }, [theme]);
+
+  // ── Fetch available roles from backend on mount ─────────────────────────────
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/roles`);
+        const data = await res.json();
+        if (data.success && data.data) {
+          setAvailableRoles(data.data);
+          if (data.data.length > 0) {
+            selectPredefinedRole(data.data[0].id);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch roles', err);
+      }
+    };
+    fetchRoles();
+  }, []);
 
   // ── Load all server data on mount ──────────────────────────────────────────
   useEffect(() => {
@@ -227,62 +249,86 @@ export const JobToolkitProvider = ({ children }) => {
     }
   };
 
-  // ── Resume keyword analysis (pure client-side) ──────────────────────────────
-  const analyzeResume = (customText = null, customRole = null, customKeys = null) => {
+  // ── Resume keyword analysis (Backend integrated) ──────────────────────────
+  const analyzeResume = async (customText = null, customRole = null) => {
     const activeText = customText !== null ? customText : resumeText;
     const activeRole = customRole !== null ? customRole : selectedRole;
-
-    let targetKeywords = [];
-    if (customKeys !== null && customKeys.trim() !== '') {
-      targetKeywords = customKeys.split(',').map((k) => k.trim()).filter(Boolean);
-    } else if (roleData[activeRole]) {
-      targetKeywords = roleData[activeRole].keywords;
+    
+    if (!activeRole) {
+      addToast('Please specify a target job role!', 'warning');
+      return;
     }
-
-    if (targetKeywords.length === 0) {
-      addToast('Please specify some keywords to track!', 'warning');
+    if (!activeText || !activeText.trim()) {
+      addToast('Please provide resume text to analyze!', 'warning');
       return;
     }
 
-    const textLower = activeText.toLowerCase();
-    const matched = [];
-    const missing = [];
+    try {
+      const response = await fetch(`${API_BASE}/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: activeRole, resumeText: activeText })
+      });
+      const data = await response.json();
 
-    targetKeywords.forEach((kw) => {
-      const escaped = kw.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-      const regex = new RegExp(`\\b${escaped}\\b`, 'i');
-      if (regex.test(textLower)) {
-        matched.push(kw);
+      if (data.success) {
+        setMatchScore(data.data.atsScore.percentage);
+        const matchedNames = data.data.keywordResults.filter(k => k.found).map(k => k.name);
+        const missingNames = data.data.keywordResults.filter(k => !k.found).map(k => k.name);
+        setMatchedKeywords(matchedNames);
+        setMissingKeywords(missingNames);
+        setFullAnalysisData(data.data);
+        addToast(`Resume analyzed! Match Score: ${data.data.atsScore.percentage}%`, 'success');
       } else {
-        missing.push(kw);
+        addToast(data.error || 'Analysis failed', 'warning');
       }
-    });
-
-    const score =
-      targetKeywords.length > 0
-        ? Math.round((matched.length / targetKeywords.length) * 100)
-        : 0;
-
-    setMatchScore(score);
-    setMatchedKeywords(matched);
-    setMissingKeywords(missing);
-    addToast(`Resume analyzed! Match Score: ${score}%`, 'success');
+    } catch (err) {
+      addToast('Server error while analyzing resume', 'warning');
+    }
   };
 
-  // ── Select predefined role template ─────────────────────────────────────────
-  const selectPredefinedRole = (roleKey) => {
-    if (roleData[roleKey]) {
-      setSelectedRole(roleKey);
-      setResumeText(roleData[roleKey].resumeText);
-      setCustomKeywords('');
-      setMatchScore(
-        Math.round(
-          (roleData[roleKey].matched.length / roleData[roleKey].keywords.length) * 100
-        )
-      );
-      setMatchedKeywords(roleData[roleKey].matched);
-      setMissingKeywords(roleData[roleKey].missing);
-      addToast(`Loaded template for ${roleData[roleKey].roleName}`, 'info');
+  // ── Upload Resume File ───────────────────────────────────────────────────
+  const uploadResumeFile = async (file) => {
+    if (!file) return;
+    addToast('Uploading and extracting PDF...', 'info');
+    const formData = new FormData();
+    formData.append('resume', file);
+    try {
+      const response = await fetch(`${API_BASE}/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+      if (data.success && data.data && data.data.extractedText) {
+        setResumeText(data.data.extractedText);
+        addToast('PDF successfully extracted! Click Analyze Match Rate.', 'success');
+        return data.data.extractedText;
+      } else {
+        addToast(data.error || 'Failed to extract text from PDF', 'warning');
+        return null;
+      }
+    } catch (err) {
+      console.error('Upload Error:', err);
+      addToast('Server error while uploading file', 'warning');
+      return null;
+    }
+  };
+
+  // ── Change predefined role in analysis ────────────────────────────────────
+  const selectPredefinedRole = async (roleId) => {
+    try {
+      const response = await fetch(`${API_BASE}/roles/${roleId}`);
+      const data = await response.json();
+      if (data.success) {
+        const details = data.data;
+        setSelectedRole(details.id);
+        setMatchScore(0);
+        setMatchedKeywords([]);
+        setMissingKeywords([]);
+        setFullAnalysisData(null);
+      }
+    } catch (err) {
+      console.error('Failed to fetch role details', err);
     }
   };
 
@@ -304,11 +350,16 @@ export const JobToolkitProvider = ({ children }) => {
         resumeText,
         setResumeText,
         selectedRole,
+        availableRoles,
         customKeywords,
         setCustomKeywords,
         matchScore,
         matchedKeywords,
         missingKeywords,
+        fullAnalysisData,
+        analyzeResume,
+        uploadResumeFile,
+        selectPredefinedRole,
         checklist,
         toggleChecklistItem,
         interviews,
