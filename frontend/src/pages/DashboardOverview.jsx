@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
@@ -9,47 +9,31 @@ import {
   MessageSquare, 
   Compass, 
   Bookmark, 
-  Clock, 
   Check, 
-  Mail, 
   AlertTriangle,
   ArrowRight,
-  TrendingUp
+  TrendingUp,
+  Briefcase,
+  StickyNote,
+  Inbox
 } from 'lucide-react';
-import { useJobToolkit, roleData } from '../context/JobToolkitContext';
+import { useJobToolkit } from '../context/JobToolkitContext';
+
+const USER_NAME = 'Krishnakant';
 
 export default function DashboardOverview() {
   const navigate = useNavigate();
   const { 
     matchScore, 
+    availableRoles,
     selectedRole, 
     getPortfolioProgress, 
     interviews,
-    addToast
+    notes
   } = useJobToolkit();
 
-  // Upcoming tech assessment timer simulation
-  const [timeLeft, setTimeLeft] = useState('42:15');
-  
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        const [minutes, seconds] = prev.split(':').map(Number);
-        if (seconds > 0) {
-          const s = seconds - 1;
-          return `${minutes}:${s < 10 ? '0' : ''}${s}`;
-        } else if (minutes > 0) {
-          return `${minutes - 1}:59`;
-        }
-        clearInterval(timer);
-        return '00:00';
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   const progress = getPortfolioProgress();
-  const currentRoleName = roleData[selectedRole]?.roleName || 'Frontend Developer';
+  const currentRoleName = availableRoles.find(r => r.id === selectedRole)?.title || 'your target role';
 
   return (
     <motion.div 
@@ -67,10 +51,12 @@ export default function DashboardOverview() {
             Current Target Role
           </span>
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Welcome back, {currentRoleName}
+            Welcome, {USER_NAME} 👋
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-semibold">
-            You've made great progress this week. Your resume is optimized for {matchScore}% of {currentRoleName} roles in your pipeline.
+            {matchScore > 0
+              ? `Your resume is optimized for ${matchScore}% of ${currentRoleName} roles.`
+              : `Select a target role and run a keyword check to see your ATS score.`}
           </p>
         </div>
 
@@ -235,75 +221,88 @@ export default function DashboardOverview() {
             </button>
           </div>
 
-          {/* Upcoming Event */}
-          <div className="rounded-3xl bg-slate-900 text-white p-6 border border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-lg">
+          {/* CTA: Log an Interview */}
+          <button
+            onClick={() => navigate('/dashboard/interviews')}
+            className="w-full rounded-3xl bg-slate-900 dark:bg-slate-800 text-white p-6 border border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden shadow-lg hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors duration-300 text-left group"
+          >
             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl pointer-events-none" />
             <div className="space-y-1 relative z-10 flex-1">
               <span className="text-[9px] font-extrabold bg-brand-500 text-white px-2 py-0.5 rounded-full uppercase tracking-wider">
-                Upcoming: Tech Assessment
+                Track your journey
               </span>
               <p className="font-extrabold text-sm mt-2">
-                Senior Frontend Role at Innovate Corp. Scheduled for Tuesday at 10:00 AM.
+                {interviews.length > 0
+                  ? `You have ${interviews.length} application${interviews.length > 1 ? 's' : ''} tracked. Keep it up!`
+                  : 'No applications logged yet. Start tracking your interview pipeline now.'}
               </p>
             </div>
-
-            <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl flex items-center gap-3 shrink-0 relative z-10">
-              <Clock className="w-4 h-4 text-brand-400" />
-              <div>
-                <span className="block text-[8px] font-bold text-slate-400 uppercase">Time Left</span>
-                <span className="font-mono text-sm font-extrabold tracking-wider">{timeLeft}</span>
-              </div>
+            <div className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl flex items-center gap-3 shrink-0 relative z-10 group-hover:bg-brand-500/20 transition-colors">
+              <Briefcase className="w-4 h-4 text-brand-400" />
+              <span className="text-xs font-extrabold text-white">Log Interview <ArrowRight className="inline w-3.5 h-3.5" /></span>
             </div>
-          </div>
+          </button>
         </div>
 
-        {/* Recent Updates Panel */}
+        {/* Recent Updates Panel — driven by real state */}
         <div className="space-y-6">
           <h3 className="font-extrabold text-lg text-slate-800 dark:text-slate-200">Recent Updates</h3>
-          
-          <div className="bg-white dark:bg-[#1e293b] rounded-3xl border border-slate-200/50 dark:border-slate-800/80 p-5 space-y-4 shadow-sm">
-            {/* Update 1 */}
-            <div className="flex gap-4">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 flex items-center justify-center shrink-0">
-                <Check className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200">Resume Match 92%</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Matched for "UI Engineer" at Stripe</p>
-                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold block mt-1 uppercase">2 hours ago</span>
-              </div>
-            </div>
 
-            {/* Update 2 */}
-            <div className="flex gap-4 border-t border-slate-100 dark:border-slate-800/50 pt-4">
-              <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/20 text-brand-500 flex items-center justify-center shrink-0">
-                <Mail className="w-5 h-5" />
+          <div className="bg-white dark:bg-[#1e293b] rounded-3xl border border-slate-200/50 dark:border-slate-800/80 p-5 shadow-sm">
+            {interviews.length === 0 && notes.length === 0 ? (
+              /* Empty state */
+              <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                  <Inbox className="w-6 h-6 text-slate-400" />
+                </div>
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500">
+                  No activity yet. Add interviews or skill gap notes to see updates here.
+                </p>
               </div>
-              <div className="min-w-0">
-                <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200">Email Sent</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Follow-up to hiring manager at Meta</p>
-                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold block mt-1 uppercase">Yesterday</span>
-              </div>
-            </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Latest interviews */}
+                {interviews.slice(0, 2).map((iv, idx) => (
+                  <div key={iv.id} className={`flex gap-4 ${idx > 0 ? 'border-t border-slate-100 dark:border-slate-800/50 pt-4' : ''}`}>
+                    <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/20 text-brand-500 flex items-center justify-center shrink-0">
+                      <Briefcase className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200 truncate">{iv.company} — {iv.role}</h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Stage: {iv.stage} · {iv.status}</p>
+                      <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold block mt-1 uppercase">{iv.date}</span>
+                    </div>
+                  </div>
+                ))}
 
-            {/* Update 3 */}
-            <div className="flex gap-4 border-t border-slate-100 dark:border-slate-800/50 pt-4">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/20 text-amber-500 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200">Skill Gap Alert</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Missing "TypeScript" in portfolio</p>
-                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold block mt-1 uppercase">2 days ago</span>
-              </div>
-            </div>
+                {/* Latest notes */}
+                {notes.slice(0, 2).map((note, idx) => (
+                  <div key={note.id} className="flex gap-4 border-t border-slate-100 dark:border-slate-800/50 pt-4">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      note.priority === 'High' ? 'bg-rose-50 dark:bg-rose-950/20 text-rose-500'
+                      : note.priority === 'Medium' ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-500'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-400'
+                    }`}>
+                      <StickyNote className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200 truncate">{note.title}</h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">{note.content}</p>
+                      <span className={`text-[9px] font-bold block mt-1 uppercase ${
+                        note.priority === 'High' ? 'text-rose-400' : note.priority === 'Medium' ? 'text-amber-400' : 'text-slate-400'
+                      }`}>{note.priority} Priority</span>
+                    </div>
+                  </div>
+                ))}
 
-            <button 
-              onClick={() => navigate('/dashboard/summary')} 
-              className="w-full text-center text-xs font-bold text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-brand-400 pt-3 border-t border-slate-100 dark:border-slate-800/50 block"
-            >
-              See all history
-            </button>
+                <button 
+                  onClick={() => navigate('/dashboard/summary')} 
+                  className="w-full text-center text-xs font-bold text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-brand-400 pt-3 border-t border-slate-100 dark:border-slate-800/50 block"
+                >
+                  See all history
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -24,6 +24,7 @@ export default function KeywordChecker() {
     resumeText,
     setResumeText,
     selectedRole,
+    availableRoles,
     matchedKeywords,
     missingKeywords,
     analyzeResume,
@@ -93,7 +94,7 @@ export default function KeywordChecker() {
               onChange={handleRoleChange}
               className="w-full px-4 py-3 text-sm font-extrabold rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 text-slate-700 dark:text-slate-300 transition-all shadow-inner"
             >
-              {useJobToolkit().availableRoles?.map((r) => (
+              {(availableRoles ?? []).map((r) => (
                 <option key={r.id} value={r.id}>{r.title}</option>
               ))}
             </select>

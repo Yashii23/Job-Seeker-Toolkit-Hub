@@ -116,8 +116,9 @@ export const JobToolkitProvider = ({ children }) => {
         const data = await res.json();
         if (data.success && data.data) {
           setAvailableRoles(data.data);
+          // Directly set the first role ID — avoids stale closure on selectPredefinedRole
           if (data.data.length > 0) {
-            selectPredefinedRole(data.data[0].id);
+            setSelectedRole(data.data[0].id);
           }
         }
       } catch (err) {
@@ -364,8 +365,6 @@ export const JobToolkitProvider = ({ children }) => {
         toasts,
         addToast,
         removeToast,
-        analyzeResume,
-        selectPredefinedRole,
         getPortfolioProgress,
         dataLoaded,
       }}

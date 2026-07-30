@@ -273,28 +273,23 @@ export default function ReadinessSummary() {
           </div>
 
           <div className="my-3">
-            <span className="text-3xl font-black block">72%</span>
-            <p className="text-[11px] leading-relaxed text-brand-100 font-semibold mt-2">
-              Your mock interview scores have consistently improved across behavioral and technical categories.
-            </p>
-          </div>
-
-          {/* Reviewer avatar circle list */}
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex -space-x-2">
-              {['JD', 'SA', 'KL'].map((initial, idx) => (
-                <div 
-                  key={idx} 
-                  className="w-6 h-6 rounded-full bg-white/20 border border-brand-500 text-[9px] font-black flex items-center justify-center text-white shrink-0"
-                >
-                  {initial}
-                </div>
-              ))}
-              <div className="w-6 h-6 rounded-full bg-white text-brand-600 border border-brand-500 text-[9px] font-black flex items-center justify-center shrink-0">
-                +8
+            {interviews.length === 0 ? (
+              <div className="text-center py-4">
+                <span className="text-3xl font-black text-brand-100 block">—</span>
+                <p className="text-[11px] leading-relaxed text-brand-100 font-semibold mt-2">
+                  No interviews tracked yet. Add entries in the Interview Tracker to see your readiness score.
+                </p>
               </div>
-            </div>
-            <span className="text-[9px] text-brand-200 font-extrabold uppercase tracking-wider">Mentors Verified</span>
+            ) : (
+              <>
+                <span className="text-3xl font-black block">
+                  {Math.min(100, Math.round((interviews.filter(i => i.status !== 'Rejected').length / interviews.length) * 100))}%
+                </span>
+                <p className="text-[11px] leading-relaxed text-brand-100 font-semibold mt-2">
+                  Based on {interviews.length} tracked application{interviews.length > 1 ? 's' : ''}. Keep up the momentum!
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -407,7 +402,7 @@ export default function ReadinessSummary() {
               {/* Bottom footer inside report */}
               <div className="border-t border-slate-100 pt-2 flex items-center justify-between">
                 <span className="text-[6px] text-slate-400 font-semibold uppercase">
-                  Generated via JobToolkit Pro • May 2024
+                  Generated via JobToolkit Pro • {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[5px] font-extrabold bg-blue-50 text-brand-600 border border-brand-200">
                   VERIFIED

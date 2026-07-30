@@ -18,12 +18,8 @@ export default function Header() {
   const { theme, setTheme, getPortfolioProgress } = useJobToolkit();
   const [showNotifications, setShowNotifications] = useState(false);
 
-  // Notifications mock data matching "Recent Updates" on Screen 1
-  const notifications = [
-    { id: 1, title: 'Resume Match 92%', desc: 'Matched for "UI Engineer" at Stripe', time: '2 hours ago', unread: true },
-    { id: 2, title: 'Email Sent', desc: 'Follow-up to hiring manager at Meta', time: 'Yesterday', unread: false },
-    { id: 3, title: 'Skill Gap Alert', desc: 'Missing "TypeScript" in portfolio', time: '2 days ago', unread: false }
-  ];
+  // No hardcoded notifications — will be driven by real events
+  const notifications = [];
 
   // Resolve active section name for breadcrumbs
   const getPageTitle = () => {
@@ -107,21 +103,29 @@ export default function Header() {
                   <button className="text-[10px] font-bold text-brand-500 hover:underline">Mark all read</button>
                 </div>
                 
-                <div className="mt-3 space-y-3">
-                  {notifications.map((notif) => (
-                    <div 
-                      key={notif.id} 
-                      className={`p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-start gap-2.5 ${notif.unread ? 'bg-brand-50/20 dark:bg-brand-950/10' : ''}`}
-                    >
-                      <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${notif.unread ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600'}`} />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200 truncate">{notif.title}</h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{notif.desc}</p>
-                        <span className="text-[9px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider block mt-1">{notif.time}</span>
+                {notifications.length > 0 ? (
+                  <div className="mt-3 space-y-3">
+                    {notifications.map((notif) => (
+                      <div 
+                        key={notif.id} 
+                        className={`p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-start gap-2.5 ${notif.unread ? 'bg-brand-50/20 dark:bg-brand-950/10' : ''}`}
+                      >
+                        <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${notif.unread ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-600'}`} />
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-extrabold text-xs text-slate-800 dark:text-slate-200 truncate">{notif.title}</h4>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{notif.desc}</p>
+                          <span className="text-[9px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider block mt-1">{notif.time}</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-4 mb-2 flex flex-col items-center gap-2 text-center py-4">
+                    <span className="text-2xl">🔔</span>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500">No notifications yet.</p>
+                    <p className="text-[10px] text-slate-400">Activity from interviews and notes will appear here.</p>
+                  </div>
+                )}
                 
                 <button 
                   className="w-full mt-3 py-2 text-center text-xs font-bold text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/30 rounded-xl transition-colors"
@@ -134,12 +138,13 @@ export default function Header() {
           )}
         </div>
 
-        {/* User Mini Avatar */}
-        <img 
-          src={avatarImg} 
-          alt="Alex Career" 
-          className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 hidden md:block"
-        />
+        {/* User Name + Avatar */}
+        <div className="hidden md:flex items-center gap-2">
+          <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">Krishnakant</span>
+          <div className="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs font-extrabold border border-brand-600 shadow-sm">
+            KK
+          </div>
+        </div>
       </div>
     </header>
   );
