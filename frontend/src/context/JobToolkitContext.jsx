@@ -15,18 +15,9 @@ const fallbackChecklist = [
   { id: 8, label: 'Deployment (Live URL)', completed: false },
 ];
 
-const fallbackInterviews = [
-  { id: '1', company: 'Google', role: 'Senior Product Designer', stage: 'Technical', date: '2023-10-24', status: 'Interview Scheduled' },
-  { id: '2', company: 'Meta', role: 'UI Engineer', stage: 'HR Round', date: '2023-10-22', status: 'Selected' },
-  { id: '3', company: 'FlowState AI', role: 'Founding Designer', stage: 'Applied', date: '2023-10-20', status: 'Applied' },
-  { id: '4', company: 'Stripe', role: 'Product Manager', stage: 'Technical', date: '2023-10-15', status: 'Rejected' },
-];
+const fallbackInterviews = [];
 
-const fallbackNotes = [
-  { id: '1', title: 'TypeScript Fundamentals', content: 'Missing TypeScript in portfolio. Need to build a React + TS project to bridge this gap.', priority: 'High', date: '2 days ago' },
-  { id: '2', title: 'Redux Toolkit', content: 'Add a small state-management project to showcase Redux toolkit usage. Mention it in resume bullets.', priority: 'Low', date: '3 days ago' },
-  { id: '3', title: 'System Design Basics', content: 'Review system design concepts like scaling, load balancing, and caching for senior roles.', priority: 'Medium', date: '5 days ago' },
-];
+const fallbackNotes = [];
 
 // ─── Predefined role keyword data ─────────────────────────────────────────────
 

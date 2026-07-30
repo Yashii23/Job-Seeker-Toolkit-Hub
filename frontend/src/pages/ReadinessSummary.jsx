@@ -91,7 +91,7 @@ export default function ReadinessSummary() {
       doc.text('Name:', 20, 68);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(...darkColor);
-      doc.text('Alex Career', 50, 68);
+      doc.text('Your Name', 50, 68);
 
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(...grayColor);
@@ -187,7 +187,7 @@ export default function ReadinessSummary() {
           <span className="text-[10px] font-extrabold text-brand-500 uppercase tracking-widest block">Final Report</span>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Your Job Search Readiness Summary</h2>
           <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-0.5">
-            Aggregated metrics and exportable career checklist for Alex Career.
+            Aggregated metrics and exportable career checklist.
           </p>
         </div>
         
@@ -368,7 +368,7 @@ export default function ReadinessSummary() {
               {/* Header inside report */}
               <div className="flex justify-between items-start border-b border-slate-100 pb-2">
                 <div>
-                  <h4 className="font-black text-slate-800 text-xs">Alex Career</h4>
+                  <h4 className="font-black text-slate-800 text-xs">Your Name</h4>
                   <span className="text-[7px] font-extrabold text-slate-400 uppercase tracking-widest block mt-0.5">
                     Candidate Readiness Report
                   </span>
